@@ -10,9 +10,10 @@ from selenium.webdriver.common.action_chains import ActionChains
 from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
 from selenium.common.exceptions import NoSuchElementException
+import pandas as pd
 
 
-class AutoScreenshotter:
+class albumReader:
     def __init__(
         self,
         initial_scroll_amount: int,
@@ -20,6 +21,18 @@ class AutoScreenshotter:
         profile_dir="chrome_profile",
         temp_dir="temp",
     ):
+
+        self.counter = 0
+        self.replacements = {
+            "_": " ",
+            ";": ",",
+            ":": ",",
+            ",": "",
+            r"\b[Ff]eat\.?\b": "",
+            r"\b[Ff]t\.?\b": "",
+            r"\s+": " ",
+        }
+
         self.url = url
         self.inital_scroll_amnt = initial_scroll_amount
         self.profile_path = os.path.abspath(profile_dir)
@@ -93,7 +106,7 @@ class AutoScreenshotter:
             random_wait = random.randint(5, 14)
 
             time.sleep(random_wait)  # type: ignore
-            self.screenshot()
+
             body.send_keys(Keys.PAGE_DOWN)
 
             rec_section = self.driver.find_elements(
@@ -110,7 +123,25 @@ class AutoScreenshotter:
         print("found the end")
         self.driver.quit()  # type: ignore
 
-    def screenshot(self):
-        self.counter += 1
-        im = ImageGrab.grab(bbox=(147, 145, 1068, 970))
-        im.save(f"temp/screenshot_{self.counter}.png")
+    def text_reader(self):
+
+        all_text = []
+        assert self.driver is not None
+        rows = self.driver.find_elements(
+            By.CSS_SELECTOR, 'div[data-testid="tracklist-row"]'
+        )
+
+        for row in rows:
+            title = row.find_element(
+                By.CSS_SELECTOR, '[data-testid="internal-track-link"]'
+            ).text
+            artist_elements = row.find_elements(
+                By.CSS_SELECTOR, '[aria-colindex="3"] a'
+            )
+            artists = ", ".join([a.text for a in artist_elements])
+
+            all_text.append({"Title": title, "Artist": artists})
+
+        df = pd.DataFrame(all_text, columns=["Title", "Artist"])
+        df = df.replace(self.replacements, regex=True)
+        return df

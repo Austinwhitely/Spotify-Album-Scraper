@@ -6,8 +6,8 @@ import pyautogui  # noqa: F401
 from PIL import Image  # noqa: F401
 
 
-import autoScreenshot as AS
-import imgReader as IR
+import albumReader as AS
+import textReader as TR
 
 
 def main():
@@ -18,7 +18,7 @@ def main():
     AUTOSS.open_web(True)
     AUTOSS.autoScroll()
 
-    IMAGE_READER = IR.ImageReader()
+    IMAGE_READER = TR.textReader()
     IMAGE_READER.process_img()
     IMAGE_READER.img_reader()
 
