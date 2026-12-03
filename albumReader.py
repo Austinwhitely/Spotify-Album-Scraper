@@ -22,24 +22,23 @@ class albumReader:
         temp_dir="temp",
     ):
 
-        self.counter = 0
-        self.replacements = {
+        self.counter: int = 0
+        self.replacements: dict = {
             "_": " ",
             ";": ",",
             ":": ",",
-            ",": "",
-            r"\b[Ff]eat\.?\b": "",
-            r"\b[Ff]t\.?\b": "",
-            r"\s+": " ",
+            r"\b[Ff]eat[.]?": "",
+            r"\b[Ff]t[.]?": "",
+            
         }
 
-        self.url = url
-        self.inital_scroll_amnt = initial_scroll_amount
-        self.profile_path = os.path.abspath(profile_dir)
-        self.temp_dir = temp_dir
-        self.counter = 0
-        self.driver = None
-        self.init_scroll_script = """
+        self.url: str = url
+        self.inital_scroll_amnt: int = initial_scroll_amount
+        self.profile_path: str = os.path.abspath(profile_dir)
+        self.temp_dir: str = temp_dir
+        self.counter: int = 0
+        self.driver = uc.Chrome()
+        self.init_scroll_script: str = """
         const scrollAmount = arguments[0];
         const elements = document.querySelectorAll('*');
         for (let el of elements) {
@@ -77,10 +76,11 @@ class albumReader:
         time.sleep(4)
         self.driver.execute_script("document.body.style.zoom='85%'")
         self.driver.execute_script(self.init_scroll_script, self.inital_scroll_amnt)
+        self.driver.find_element(By.ID, "main-view").click()
+        self.body = self.driver.find_element(By.TAG_NAME, "body")
         time.sleep(4)
 
     def is_in_viewport(self, element):
-        assert self.driver is not None
 
         return self.driver.execute_script(
             """ 
@@ -93,21 +93,21 @@ class albumReader:
             element,
         )
 
+    def scroll(self):
+        self.body.send_keys(Keys.PAGE_DOWN)  
+
+
     def autoScroll(self):
         random_wait: int
-        assert self.driver is not None
-
-        self.driver.find_element(By.ID, "main-view").click()
-        body = self.driver.find_element(By.TAG_NAME, "body")  # type: ignore
 
         is_end_visible: bool = False
 
         while not is_end_visible:
             random_wait = random.randint(5, 14)
 
-            time.sleep(random_wait)  # type: ignore
+            time.sleep(random_wait) 
 
-            body.send_keys(Keys.PAGE_DOWN)
+            self.scroll()
 
             rec_section = self.driver.find_elements(
                 By.CSS_SELECTOR, 'div[data-testid="recommended-track"]'
@@ -121,27 +121,48 @@ class albumReader:
                 break
 
         print("found the end")
-        self.driver.quit()  # type: ignore
+        self.driver.quit()  
 
     def text_reader(self):
 
-        all_text = []
-        assert self.driver is not None
-        rows = self.driver.find_elements(
+        all_text: list = []
+        last_title: str = ""
+        current_row: int 
+        next_row: int
+
+
+        track_rows = self.driver.find_elements(
             By.CSS_SELECTOR, 'div[data-testid="tracklist-row"]'
         )
+        
+        track_count_element = self.driver.find_elements(
+            By.CSS_SELECTOR, '[aria-rowcount]'
+        )
+        track_count = track_count_element[1].get_attribute("aria-rowcount")
+        print (track_count)
 
-        for row in rows:
+        for row in track_rows:
+
             title = row.find_element(
                 By.CSS_SELECTOR, '[data-testid="internal-track-link"]'
             ).text
-            artist_elements = row.find_elements(
-                By.CSS_SELECTOR, '[aria-colindex="3"] a'
-            )
+            
+            if not last_title:
+                last_title = title
+            elif last_title == title:
+                continue
+
+            
+            
+            artist_elements = row.find_elements(By.CSS_SELECTOR, '[aria-colindex="3"] a')
             artists = ", ".join([a.text for a in artist_elements])
 
             all_text.append({"Title": title, "Artist": artists})
 
         df = pd.DataFrame(all_text, columns=["Title", "Artist"])
         df = df.replace(self.replacements, regex=True)
-        return df
+
+        print(df)
+        #return df
+
+    
