@@ -9,7 +9,6 @@ from PIL import Image  # noqa: F401
 import albumReader as AS
 
 
-
 def main():
     url = "https://open.spotify.com/playlist/54EvyvoDP1AZBgfgh5bVP1"
     initial_offset = 350
@@ -17,7 +16,7 @@ def main():
 
     ALBUM_READER.open_web(True)
     ALBUM_READER.text_reader()
-   
+
 
 # AutoSS.open_web(True)
 
