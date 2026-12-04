@@ -6,7 +6,11 @@ import time
 import undetected_chromedriver as uc
 from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
-from selenium.common.exceptions import NoSuchElementException, TimeoutException
+from selenium.common.exceptions import (
+    NoSuchElementException,
+    TimeoutException,
+    StaleElementReferenceException,
+)
 import pandas as pd
 from selenium.webdriver.support import expected_conditions as ec
 from selenium.webdriver.support.ui import WebDriverWait
@@ -15,7 +19,6 @@ from selenium.webdriver.support.ui import WebDriverWait
 class albumReader:
     def __init__(
         self,
-        initial_scroll_amount: int,
         url,
         profile_dir="chrome_profile",
         temp_dir="temp",
@@ -31,24 +34,10 @@ class albumReader:
         }
 
         self.url: str = url
-        self.inital_scroll_amnt: int = initial_scroll_amount
         self.profile_path: str = os.path.abspath(profile_dir)
         self.temp_dir: str = temp_dir
         self.crash_counter: int = 0
-        self.init_scroll_script: str = """
-        
-        const scrollAmount = arguments[0];
-        const elements = document.querySelectorAll('*');
-        for (let el of elements) {
-            if (el.scrollHeight > el.clientHeight && el.clientHeight > 0) {
-                const style = window.getComputedStyle(el);
-                if (style.overflowY === 'scroll' || style.overflowY === 'auto') {
-                    el.scrollTop = scrollAmount;
-                    break;
-                }
-            }
-}
-"""
+
         os.makedirs(self.temp_dir, exist_ok=True)
 
     def reset_profile(self):
@@ -73,13 +62,10 @@ class albumReader:
         self.wait = WebDriverWait(self.driver, 15)
 
         time.sleep(4)
-        self.driver.execute_script("document.body.style.zoom='50%'")
-        self.driver.execute_script(self.init_scroll_script, self.inital_scroll_amnt)
         self.driver.find_element(By.ID, "main-view").click()
         self.body = self.driver.find_element(By.TAG_NAME, "body")
 
     def scroll(self):
-        self.driver.find_element(By.ID, "main-view").click()
         self.body.send_keys(Keys.PAGE_DOWN)
 
     def text_reader(self):
@@ -94,30 +80,24 @@ class albumReader:
         print(track_count)
 
         while len(all_text) < track_count:
+
             track_rows = self.driver.find_elements(
                 By.CSS_SELECTOR,
                 'div[role="row"][aria-rowindex]:has([data-testid="tracklist-row"])',
             )
 
             for row in track_rows:
-                row_index = row.get_attribute("aria-rowindex")
+                try:
+                    title = row.find_element(
+                        By.CSS_SELECTOR, '[data-testid="internal-track-link"]'
+                    ).text
 
-                if row_index == 0 or row_index in seen_indices:
-                    continue
+                    artist_elements = row.find_elements(
+                        By.CSS_SELECTOR, '[aria-colindex="3"] a'
+                    )
+                except StaleElementReferenceException:
+                    break
 
-                row_index = int(row_index or 1) - 1
-                if row_index in seen_indices:
-                    continue
-
-                seen_indices.add(row_index)
-
-                title = row.find_element(
-                    By.CSS_SELECTOR, '[data-testid="internal-track-link"]'
-                ).text
-
-                artist_elements = row.find_elements(
-                    By.CSS_SELECTOR, '[aria-colindex="3"] a'
-                )
                 artists = ", ".join([a.text for a in artist_elements])
 
                 all_text.append({"Title": title, "Artist": artists})
@@ -128,7 +108,7 @@ class albumReader:
             if len(all_text) < track_count:
                 time.sleep(2)
                 self.scroll()
-                next_index = max(seen_indices) + 2
+                next_index = len(all_text) + 2
 
                 try:
                     self.wait.until(

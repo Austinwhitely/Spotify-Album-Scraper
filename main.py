@@ -11,8 +11,7 @@ import albumReader as AS
 
 def main():
     url = "https://open.spotify.com/playlist/54EvyvoDP1AZBgfgh5bVP1"
-    initial_offset = 350
-    ALBUM_READER = AS.albumReader(initial_scroll_amount=initial_offset, url=url)
+    ALBUM_READER = AS.albumReader(url=url)
 
     ALBUM_READER.open_web(True)
     ALBUM_READER.text_reader()
