@@ -1,24 +1,15 @@
-import cv2
-import easyocr  # noqa: F401
-import numpy as np  # noqa: F401
-import pandas as pd  # noqa: F401
-import pyautogui  # noqa: F401
-from PIL import Image  # noqa: F401
-
-
-import albumReader as AS
+import AlbumReader as AS
 
 
 def main():
     url = "https://open.spotify.com/playlist/54EvyvoDP1AZBgfgh5bVP1"
-    ALBUM_READER = AS.albumReader(url=url)
+    album_reader = AS.AlbumReader(url=url)
 
-    ALBUM_READER.open_web(True)
-    ALBUM_READER.text_reader()
+    album_reader.open_web(True)
+    album_reader.text_reader()
 
 
 # AutoSS.open_web(True)
-
 
 if __name__ == "__main__":
     main()
