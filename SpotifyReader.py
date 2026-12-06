@@ -16,7 +16,7 @@ from selenium.webdriver.support import expected_conditions as ec
 from selenium.webdriver.support.ui import WebDriverWait
 
 
-class AlbumReader:
+class SpotifyReader:
     """Read album track titles and artists from a Spotify web page."""
 
     def __init__(
@@ -27,13 +27,6 @@ class AlbumReader:
     ):
 
         self.counter: int = 0
-        self.replacements: dict = {
-            "_": " ",
-            ";": ",",
-            ":": ",",
-            r"\b[Ff]eat[.]?": "",
-            r"\b[Ff]t[.]?": "",
-        }
 
         self.url: str = url
         self.profile_path: str = os.path.abspath(profile_dir)
@@ -135,6 +128,5 @@ class AlbumReader:
 
         df = pd.DataFrame(all_text, columns=["Title", "Artist"]).drop_duplicates()
 
-        df = df.replace(self.replacements, regex=True)
-        df.to_csv("temp/SavedPlaylist.csv", index=False, encoding="utf-8-sig")
+        df.to_csv("temp/SavedSpotifyPlaylist.csv", index=False, encoding="utf-8-sig")
         print("successfully completed")
