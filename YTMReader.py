@@ -62,5 +62,5 @@ class YTMReader:
             df.to_csv("temp/SavedYTMLikedSongs.csv", index=False, encoding="utf-8-sig")
 
 
-yt = YTMusicReader()
+yt = YTMReader()
 yt.save_liked_songs()

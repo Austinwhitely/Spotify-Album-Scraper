@@ -89,3 +89,7 @@ df_ytm_manually_add, df_clean_ytm = dp.cleaner(dataframe=df_sorted_ytm, writeFil
 
 needed_songs = dp.get_songs_to_add(df_clean_spotify, df_clean_ytm)
 needed_songs.to_csv("temp/NeededSongs.csv", index=False, encoding="utf-8-sig")
+
+
+needed_songs = needed_songs.loc[0].iat[0]
+print(needed_songs)
