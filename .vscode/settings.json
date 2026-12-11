@@ -6,5 +6,9 @@
     "**/venv/**",
     "**/site-packages/**"
 ],
-"python.analysis.indexing": false
+"python.analysis.indexing": false,
+"workbench.editorAssociations": {
+    "*.copilotmd": "vscode.markdown.preview.editor",
+    "file:/**/*.csv": "jupyter-data-wrangler"
+}
 }
