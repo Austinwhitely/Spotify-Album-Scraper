@@ -1,5 +1,5 @@
 import SpotifyReader as SR
-import YTMusicReader
+import YTMReader
 
 
 def main():

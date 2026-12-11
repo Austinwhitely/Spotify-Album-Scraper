@@ -6,7 +6,7 @@ import ytmusicapi
 import pandas as pd
 
 
-class YTMusicReader:
+class YTMReader:
 
     def __init__(
         self,
