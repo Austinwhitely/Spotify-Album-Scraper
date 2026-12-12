@@ -20,15 +20,44 @@ class YTMSongAdder:
 
     def search(self, *, path=None, dataframe=None):
         df = pd.read_csv(f"temp\{path}.csv")
-
+        x = "MUSIC_VIDEO_TYPE_ATV"
         for row in df.itertuples():
             title = row.Title
             artist = row.Artist
 
             print(f"{title} {artist}")
 
-            results = self.yt.search(query=f"{title} {artist}", ignore_spelling=True)
-            print(f"{results[0]["title"]} {results[0]["videoId"]} ")
+            results = self.yt.search(
+                limit=0, query=f" {title} {artist}", ignore_spelling=True
+            )
+
+            i = next(
+                (
+                    index
+                    for index, d in enumerate(results)
+                    if d.get("videoType") == "MUSIC_VIDEO_TYPE_ATV"
+                ),
+                0,
+            )
+            if i > 2 | i == 0:
+                i = next(
+                    (
+                        index
+                        for index, d in enumerate(results)
+                        if d.get("videoType") == "MUSIC_VIDEO_TYPE_OMV"
+                    ),
+                    0,
+                )
+            else:
+                i = next(
+                    (
+                        index
+                        for index, d in enumerate(results)
+                        if d.get("videoType") == "MUSIC_VIDEO_TYPE_UGC"
+                    ),
+                    0,
+                )
+            print(f"{results[i]["title"]} {results[i]["videoId"]} ")
 
 
 sa = YTMSongAdder()
