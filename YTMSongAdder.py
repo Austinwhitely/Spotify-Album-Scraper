@@ -4,6 +4,7 @@ import time
 from ytmusicapi import YTMusic
 import ytmusicapi
 import pandas as pd
+import re
 
 
 class YTMSongAdder:
@@ -29,6 +30,11 @@ class YTMSongAdder:
         time.sleep(delay)
         return None
 
+    def strip_brackets(self, s: str) -> str:
+        s = re.sub(r"\([^)]*\)|\[[^\]]*\]", "", s)
+        s = re.split(r"\s+-\s+", s, maxsplit=1)[0]
+        return re.sub(r"\s+", " ", s).strip()
+
     def search(self, *, path=None, dataframe=None):
         df = pd.read_csv(rf"temp\{path}.csv")
         search_func = self.yt.search
@@ -36,14 +42,16 @@ class YTMSongAdder:
         for row in df.itertuples():
             title = row.Title
             artist = row.Artist
-
             print(f"{title} {artist}")
 
             results = self.retry_if_none(
                 lambda: search_func(
-                    limit=2, query=f" {title} {artist}", ignore_spelling=False
+                    limit=2, query=f" {title} {artist}", ignore_spelling=True
                 )
             )
+            if results is None:
+                # add to manually add data frame
+                continue
 
             i = next(
                 (
@@ -53,6 +61,7 @@ class YTMSongAdder:
                 ),
                 8,
             )
+
             if i > 2:
                 i = next(
                     (
@@ -71,15 +80,24 @@ class YTMSongAdder:
                     ),
                     0,
                 )
-
+            title = self.strip_brackets(title)
+            match = bool(
+                re.search(
+                    re.escape(title),
+                    results[i]["title"],
+                    re.IGNORECASE,
+                )
+            )
             try:
-                print(f"{results[i]["title"]} {results[i]["videoId"]} ")
+                # print(f"{results[i]["title"]} {results[i]["videoId"]} ")
+                if match:
+                    print("### TITLE MATCHES ###\n")
+                else:
+                    continue
+                    # print("@@@ TITLE DOES NOT MATCH @@@\n")
             except Exception as e:
-                try:
-                    print(f"\n %%% INDEX NUMBER = {i} %%%%%")
-                    print(f"\n{results[0]["title"]} !NO ID FOUND @@@@@@@@@@@@@@!")
-                except Exception as e:
-                    print(results)
+                print(f"\n %%% INDEX NUMBER = {i} %%%%%")
+                print(f"\n{results[0]["title"]} !NO ID FOUND @@@@@@@@@@@@@@!")
 
 
 sa = YTMSongAdder()
