@@ -100,7 +100,7 @@ class YTMSongAdder:
             try:
                 if match:
                     print("### TITLE MATCHES ###\n")
-                    self.add_to_YT(str(results[i]["videoId"]))
+                    self.add_to_YT_likes(str(results[i]["videoId"]))
                     break
                 else:
                     manual_songs_list.append(title)
@@ -114,19 +114,19 @@ class YTMSongAdder:
             manual_songs_list, columns=["Title"]
         ).drop_duplicates()
 
-    def add_to_YT(self, id: str, *, playlist= None) :
+    def add_to_YT_likes(self, id: str):
 
-        if playlist is None:
-            try:
-                self.yt.rate_song(id, LikeStatus.LIKE)
-                print("song added")
-            except Exception as e:
-                print(f"song not added: {e!r}")
-                return False
-        else:
-            
+        try:
+            self.yt.rate_song(id, LikeStatus.LIKE)
+            print("song added")
+        except Exception as e:
+            print(f"song not added: {e!r}")
+            return False
 
-
-sa = YTMSongAdder()
-sa.search(Manual=False)
-# sa.search(path="ManuallyAdd")
+    def add_to_YT_playlist(self):
+        try:
+            self.yt.add_playlist_items("placeholder")
+            print("song added")
+        except Exception as e:
+            print(f"song not added: {e!r}")
+            return False

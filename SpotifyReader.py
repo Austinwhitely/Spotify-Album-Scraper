@@ -32,7 +32,6 @@ class SpotifyReader:
         self.profile_path: str = os.path.abspath(profile_dir)
         self.temp_dir: str = temp_dir
         self.crash_counter: int = 0
-
         os.makedirs(self.temp_dir, exist_ok=True)
 
     def reset_profile(self):
@@ -127,6 +126,6 @@ class SpotifyReader:
         self.driver.quit()
 
         df = pd.DataFrame(all_text, columns=["Title", "Artist"]).drop_duplicates()
-
-        df.to_csv("temp/SavedSpotifyPlaylist.csv", index=False, encoding="utf-8-sig")
+        df.to_csv("temp/SpotifyPlaylist.csv", index=False, encoding="utf-8-sig")
         print("successfully completed")
+        return df

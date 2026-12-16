@@ -47,6 +47,7 @@ class YTMReader:
         df = pd.DataFrame(all_songs, columns=["Title", "Artist"]).drop_duplicates()
         output_path = os.path.join(self.temp_dir, f'{selected_playlist["title"]}.csv')
         df.to_csv(output_path, index=False, encoding="utf-8-sig")
+        return df
 
     def save_liked_songs(self):
         liked_songs = self.yt.get_liked_songs(limit=999999)
@@ -59,8 +60,6 @@ class YTMReader:
             all_songs.append({"Title": track["title"], "Artist": artists})
 
             df = pd.DataFrame(all_songs, columns=["Title", "Artist"]).drop_duplicates()
-            df.to_csv("temp/SavedYTMLikedSongs.csv", index=False, encoding="utf-8-sig")
+            df.to_csv("temp/YTMLikedSongs.csv", index=False, encoding="utf-8-sig")
 
-
-yt = YTMReader()
-yt.save_liked_songs()
+        return df

@@ -2,14 +2,27 @@ import os
 import csv
 import pandas as pd
 from pandas import _typing
+import YTMReader
 
 
 class DataProcessor:
 
-    def cleaner(self, *, dataframe=None, readFile=None, writeFile=None):
+    def __init__(self, homedataframe, destinationdataframe) -> None:
 
-        if readFile:
-            df = pd.read_csv(f"temp/{readFile}.csv")
+        self.home_df = self.clean_and_sort(dataframe=homedataframe)
+        self.destination_df = self.clean_and_sort(dataframe=destinationdataframe)
+        self.get_songs_to_add(homedf=self.home_df, destinationdf=self.destination_df)
+        pass
+
+    def clean_and_sort(
+        self,
+        dataframe=None,
+        readfile=None,
+        writefile=None,
+    ):
+
+        if readfile:
+            df = pd.read_csv(f"temp/{readfile}.csv")
         else:
             df = dataframe
 
@@ -19,20 +32,23 @@ class DataProcessor:
         mask = ~df_clean.apply(lambda s: s.str.lower().str.strip()).duplicated()
         df_clean = df_clean[mask]
 
+        df_manual.to_csv(
+            f"temp/ManuallyAdd.csv",
+            index=False,
+            encoding="utf-8-sig",
+        )
+
         def write():
-            df_manual.to_csv(
-                f"temp/ManuallyAdd{writeFile}.csv",
-                index=False,
-                encoding="utf-8-sig",
-            )
+
             df_clean.to_csv(
-                f"temp/Cleaned{writeFile}.csv", index=False, encoding="utf-8-sig"
+                f"temp/Cleaned{writefile}.csv", index=False, encoding="utf-8-sig"
             )
 
-        if writeFile:
+        if writefile:
             write()
 
-        return df_manual, df_clean
+        self.sorter(dataframe=df_clean)
+        return df_clean
 
     def sorter(
         self,
@@ -46,8 +62,8 @@ class DataProcessor:
             dataframe = pd.read_csv(f"temp/{read_path}.csv")
 
         assert dataframe is not None
-        df_sorted = dataframe.sort_values(by="Title")
-        df_sorted["Artist"] = df_sorted["Artist"].apply(
+        self.df_sorted = dataframe.sort_values(by="Title")
+        self.df_sorted["Artist"] = self.df_sorted["Artist"].apply(
             lambda x: (
                 ", ".join(sorted((a.strip() for a in x.split(",")), key=str.lower))
                 if isinstance(x, str)
@@ -56,11 +72,9 @@ class DataProcessor:
         )
 
         if write_path:
-            df_sorted.to_csv(
+            self.df_sorted.to_csv(
                 f"temp/Sorted{write_path}.csv", index=False, encoding="utf-8-sig"
             )
-
-        return df_sorted
 
     def get_songs_to_add(self, homedf: pd.DataFrame, destinationdf: pd.DataFrame):
 
@@ -76,21 +90,8 @@ class DataProcessor:
             columns="_merge"
         )
 
-        print(df_needed_songs)
+        df_needed_songs.to_csv(
+            "temp/NeededSongs.csv", index=False, encoding="utf-8-sig"
+        )
+        print("Completed")
         return df_needed_songs
-
-
-dp = DataProcessor()
-df_sorted_spotify = dp.sorter(write_path="Spotify", read_path="SavedSpotifyPlaylist")
-df_sorted_ytm = dp.sorter(write_path="YTM", read_path="SavedYTMLikedSongs")
-
-df_spotify_manually_add, df_clean_spotify = dp.cleaner(dataframe=df_sorted_spotify)
-df_ytm_manually_add, df_clean_ytm = dp.cleaner(dataframe=df_sorted_ytm, writeFile="YTM")
-
-
-needed_songs = dp.get_songs_to_add(df_clean_spotify, df_clean_ytm)
-needed_songs.to_csv("temp/NeededSongs.csv", index=False, encoding="utf-8-sig")
-
-
-needed_songs = needed_songs.loc[0].iat[0]
-print(needed_songs)
