@@ -114,14 +114,17 @@ class YTMSongAdder:
             manual_songs_list, columns=["Title"]
         ).drop_duplicates()
 
-    def add_to_YT(self, id: str):
+    def add_to_YT(self, id: str, *, playlist= None) :
 
-        try:
-            self.yt.rate_song(id, LikeStatus.LIKE)
-            print("song added")
-        except Exception as e:
-            print(f"song not added: {e!r}")
-            return False
+        if playlist is None:
+            try:
+                self.yt.rate_song(id, LikeStatus.LIKE)
+                print("song added")
+            except Exception as e:
+                print(f"song not added: {e!r}")
+                return False
+        else:
+            
 
 
 sa = YTMSongAdder()
