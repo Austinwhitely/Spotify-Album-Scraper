@@ -11,8 +11,6 @@ class DataProcessor:
 
         self.home_df = self.clean_and_sort(dataframe=homedataframe)
         self.destination_df = self.clean_and_sort(dataframe=destinationdataframe)
-        self.get_songs_to_add(homedf=self.home_df, destinationdf=self.destination_df)
-        pass
 
     def clean_and_sort(
         self,
@@ -76,11 +74,11 @@ class DataProcessor:
                 f"temp/Sorted{write_path}.csv", index=False, encoding="utf-8-sig"
             )
 
-    def get_songs_to_add(self, homedf: pd.DataFrame, destinationdf: pd.DataFrame):
+    def get_songs_to_add(self):
 
-        df = homedf
+        df = self.home_df
         df_temp = df.merge(
-            destinationdf[["Title", "Artist"]].drop_duplicates(),
+            self.destination_df[["Title", "Artist"]].drop_duplicates(),
             on=None,
             how="left",
             indicator=True,
