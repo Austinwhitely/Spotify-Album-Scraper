@@ -7,6 +7,7 @@ from pandas import _typing
 class DataProcessor:
 
     def cleaner(self, *, dataframe=None, readFile=None, writeFile=None):
+
         if readFile:
             df = pd.read_csv(f"temp/{readFile}.csv")
         else:
